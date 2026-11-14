@@ -607,9 +607,9 @@
     if(p==="/dashboard")x={...x,name:"首页",goal:"集中展示教育局收文、发文、签报和局校协同发文数据，为常用拟稿操作提供统一入口。",scene:"教育局用户登录后查看公文概览、趋势、分类分布和最新公文，并发起常用拟稿任务。",core:"展示四类公文指标、统计图表、最新公文及快捷新建入口。",flow:"进入首页后加载四类公文数据并生成统计结果；点击指标、最新公文或快捷入口进入对应页面。",data:"公文数量按公文 ID 去重；时间趋势按创建时间归集；局校协同发文存在未签收学校时显示已发布，全部接收学校完成签收后显示已完成。",acceptance:"四类公文指标与数据源一致；首页局校协同发文状态与管理页一致；快捷入口和最新公文跳转准确；加载失败时展示重试入口。"};
     else if(p==="/document-widget")x={...x,name:"云首页组件",goal:"预览教育局端公文管理首页组件的统计和最新公文。",scene:"教育局用户查看四类公文总量及最近更新的公文。",core:"展示发文、收文、签报、局校协同发文统计和三条最新公文，支持PC与移动预览。",flow:"加载当前权限数据，切换终端预览，点击统计、标题或查看更多进入业务页面。",data:"统计和列表均读取现有公文数据；最新公文按创建时间倒序取前三条。",acceptance:"四项统计准确，最新公文排序及跳转正确，终端和组织切换保持组件路由。"};
     else if(p.startsWith("/draft/"))x={...x,name:kind==="收文"?"收文登记":`${kind}拟稿`,goal:`支持教育局用户创建${kind}公文并提交办理。`,scene:`教育局拟稿人员填写${kind}稿纸、上传正文和附件后提交。`,core:`维护${kind}稿纸信息、正文和附件，并执行提交操作。`,flow:"填写必填稿纸字段，上传正文和附件，点击提交；校验通过后生成公文记录并进入办理状态。",edge:"必填字段为空时阻止提交并定位对应标签；上传文件不符合限制时拒绝保存。",data:"以公文 ID 标识唯一记录；标题、文号、类型、拟稿人、状态和创建时间按提交结果保存。",dependency:"依赖公文模板、文件上传能力和办理流程配置。",acceptance:"稿纸、正文、附件可正常切换，校验提示明确，提交后生成唯一公文并进入正确状态。"};
-    else if(p.startsWith("/manage/"))x={...x,name:`${kind}管理`,goal:`集中查询和管理教育局${kind}公文。`,scene:`教育局用户按关键字检索${kind}公文，并进入详情查看或继续办理。`,core:`展示${kind}公文列表、筛选条件、状态和详情入口。`,flow:"进入页面加载权限范围内的公文；设置条件后查询；点击记录进入详情。",data:"列表按公文 ID 去重，创建时间和状态取当前记录值，分页基于筛选后的结果集。",acceptance:"筛选、重置、分页和详情跳转准确，列表字段与公文记录一致。"};
+    else if(p.startsWith("/manage/"))x={...x,name:`${kind}管理`,goal:`集中查询和管理教育局${kind}公文。`,scene:`教育局用户按关键字检索${kind}公文，并进入详情查看或继续办理。`,core:`在未办理、已办理、我收到的、我发布的四个标签下展示${kind}公文列表；按文件标题、文号、拟稿人、机密程度、紧急程度组合查询，全部条件取交集。`,flow:"文号最多100字符，提交时去除首尾空白，忽略英文大小写按连续字面包含匹配；点击查询或按Enter后回到第1页；重置清空本页条件；切换标签和翻页保留已提交条件，输入法组合期间Enter不提交。",edge:"空文号不命中文号条件；空白查询不附加文号限制；%与_按普通字符处理；零结果展示空状态；筛选按端口、组织、角色和页面隔离。",data:"文号取no原值，不匹配标题正文，不转换括号和全半角；列表按公文ID去重，创建时间和状态取当前记录值，分页基于筛选后结果集。",acceptance:"12个内部管理标签均支持文号搜索及五项条件交集，查询、重置、Enter、分页和条件隔离正确，学校端既有查询不受影响。"};
     else if(p==="/internal/detail")x={...x,name:"内部公文详情",goal:"集中展示内部公文稿纸、正文、附件及办理日志。",scene:"教育局用户从管理列表或首页进入公文详情，查看内容并执行当前节点操作。",core:"按标签展示稿纸、正文、附件、日志，并提供回退、转交或同意操作。",flow:"进入详情加载公文数据；切换标签查看材料；选择办理操作并提交处理结果。",edge:"公文 ID 无效时展示页面不存在；无可用附件时展示空状态。",data:"详情数据以公文 ID 查询；日志按操作发生顺序展示。",dependency:"依赖公文记录、附件数据和当前办理节点权限。",acceptance:"四类详情内容完整，办理按钮与节点权限一致，操作后反馈成功结果。"};
-    else if(p==="/collab")x={...x,name:"局校协同发文管理",goal:"统一查询教育局发起的局校公文及其学校签收进度。",scene:"教育局用户按文件标题、发文时间或状态检索已发局校公文，并进入详情、签收进度或学校回执页面。",core:"展示局校发文列表、接收学校数量、已签收学校数量、当前状态及业务入口；状态仅包括已发布和已完成。",flow:"进入列表默认加载全部状态的局校发文；可按文件标题、发文时间和状态查询；进入详情或签收相关页面。",edge:"历史草稿在升级时清除；已发布及已完成公文均不支持编辑或删除；已撤回记录沿用现有撤回处理。",data:"列表以协同公文 ID 去重；已签收学校数仅统计接收学校中 signed 为 true 的学校；已签收学校数小于接收学校数时为已发布；接收学校数大于 0 且全部完成签收时为已完成。",acceptance:"筛选区展示文件标题、发文时间和状态；状态仅包含全部状态、已发布、已完成，默认全部状态；筛选结果与列表当前状态一致；页面不展示草稿及其编辑、删除操作。"};
+    else if(p==="/collab")x={...x,name:"局校协同发文管理",goal:"统一查询教育局发起的局校公文及其学校签收进度。",scene:"教育局用户按文件标题、文号、发文时间或状态检索已发局校公文，并进入详情、签收进度或学校回执页面。",core:"查询区在标题后展示文号，支持标题、文号、发文时间、状态取交集；文号最多100字符，去首尾空白，忽略英文大小写按连续字面包含匹配，%与_按普通字符处理；列表状态包括已发布和已完成。",flow:"进入列表默认加载全部状态；点击查询或按Enter后回到第1页，重置清空本页所有条件；翻页保留已提交条件，输入法组合期间Enter不提交；日期倒置阻止查询并保留列表；条件按端口、组织、角色及页面隔离，公文库不应用管理页文号条件。",edge:"历史草稿在升级时清除；已发布及已完成公文均不支持编辑或删除；已撤回记录沿用现有撤回处理。",data:"列表以协同公文 ID 去重；已签收学校数仅统计接收学校中 signed 为 true 的学校；已签收学校数小于接收学校数时为已发布；接收学校数大于 0 且全部完成签收时为已完成。",acceptance:"筛选区依次展示文件标题、文号、发文时间和状态；文号及组合查询、重置、Enter、分页正确；状态仅包含全部状态、已发布、已完成，默认全部状态；公文库不存在隐藏文号筛选；页面不展示草稿及其编辑、删除操作。"};
     else if(p==="/collab/edit")x={...x,name:queryParam("template")?"新增局校协同发文":"选择局校协同模板",goal:"支持教育局用户选择模板后直接创建并发布局校协同发文。",scene:"教育局拟稿人员选择启用模板，维护稿纸、正文、附件和接收学校后直接发文。",core:"选择局校模板，维护公文内容和接收学校，执行直接发文。",flow:"选择模板，填写必填字段，选择至少一所学校，上传正文和附件，确认后发文。",edge:"无启用模板时引导进入模板管理；发文必填项缺失时阻止提交；未上传正文时二次确认；取消操作不保存已填写内容。",data:"公文在发文成功后生成唯一 ID；模板在发文时保存快照；接收学校按学校 ID 保存。",dependency:"依赖启用的局校协同模板、学校组织数据及文件上传能力。",acceptance:"模板选择、字段校验、学校选择和发文确认均按规则执行；页面仅展示取消和发文操作。"};
     else if(p==="/collab/detail")x={...x,name:"局校协同发文详情",goal:"只读展示局校协同公文的稿纸、正文和附件。",scene:"教育局用户从协同发文管理列表进入详情，查看公文内容及学校签收相关信息。",core:"提供稿纸、正文、附件标签，并提供返回、签收进度和学校回执入口。",flow:"进入详情默认展示稿纸；切换标签查看内容；点击签收入口进入对应明细页面。",edge:"正文或附件为空时展示对应空状态；公文 ID 无效时展示页面不存在。",data:"详情以协同公文 ID 查询；接收学校和回执按学校 ID 关联。",dependency:"依赖协同公文、模板快照、学校组织及签收数据。",acceptance:"三个标签内容与当前公文一致，页面不展示日志标签，正文直接展示内容，签收入口跳转准确。"};
     else if(p==="/progress")x={...x,name:"签收进度",goal:"展示局校协同公文的学校签收进度并支持催办。",scene:"教育局用户查看各接收学校的签收状态，对未签收学校执行单个或批量催办。",core:"展示签收汇总、学校明细、状态筛选和催办操作。",flow:"加载目标学校和回执；点击状态标签筛选；选择未签收学校执行催办；刷新催办次数和时间。",edge:"已签收学校或已撤回公文禁止催办；无未签收学校时提示无需催办。",data:"签收率等于已签收学校数除以接收学校数；催办次数累计成功催办记录。",dependency:"依赖协同公文状态、目标学校和学校回执数据。",acceptance:"顶部统计卡仅展示汇总数据，状态标签筛选结果与明细一致，催办范围准确。"};
@@ -822,13 +822,17 @@
     let body=ui.draftTab==="稿纸信息"?paperFields(kind):ui.draftTab==="正文"?`<div class="card"><div class="upload-zone"><div><div style="font-size:38px">⇧</div><b>上传正文内容</b><p>支持 DOC、PDF、Excel、PNG、JPG、WPS 格式，单个文件不超过15MB</p><button class="btn" data-action="fake-upload">点击上传</button></div></div></div>`:`<div class="card"><div class="toolbar" style="justify-content:space-between"><span>支持常用办公文件，最多10个附件，单个不超过30MB</span><button class="btn primary" data-action="fake-upload">新增附件</button></div><div class="empty"><div class="empty-icon">□</div>暂无附件</div></div>`;
     return shell(`${tabs(["稿纸信息","正文","附件"],ui.draftTab,"data-draft-tab")}${body}<div style="position:fixed;right:30px;bottom:24px"><button class="btn" data-action="cancel-draft">取消</button> <button class="btn primary" data-action="submit-internal" data-kind="${kind}">提交</button></div>`,kind==="发文"?"发文拟稿":kind==="收文"?"收文登记":"签报拟稿","填写稿纸、上传正文和附件后提交");
   }
-  function schoolInternalListScope(){
+  function listFilterScopeKey(){
+    const org=db.portal==="school"?db.schoolId:"bureau";
+    return `${db.portal}:${org}:${db.userRole}:${decodeURIComponent(route())}`;
+  }
+  function internalListScope(){
     const path=decodeURIComponent(route());
-    return db.portal==="school"&&(/^\/manage\/(发文|收文|签报)$/.test(path)||path==="/library/签报");
+    return ["bureau","school"].includes(db.portal)&&(/^\/manage\/(发文|收文|签报)$/.test(path)||(db.portal==="school"&&path==="/library/签报"));
   }
   function internalListFilters(){
-    if(!schoolInternalListScope())return ui.filters;
-    const key=`${db.schoolId}:${db.userRole}:${decodeURIComponent(route())}`;
+    if(!internalListScope())return ui.filters;
+    const key=listFilterScopeKey();
     ui.internalListFilters=ui.internalListFilters||{};
     return ui.internalListFilters[key]||(ui.internalListFilters[key]={});
   }
@@ -837,7 +841,7 @@
   }
   function applyInternalListFilters(docs){
     const f=internalListFilters(),contains=(value,key)=>!key||String(value||"").toLowerCase().includes(key.toLowerCase());
-    return docs.filter(d=>contains(d.title,f.key)&&(!schoolInternalListScope()||(documentNumberMatches(d.no,f.no)&&contains(d.author,f.author)&&(!f.secret||(d.secret||"普通")===f.secret)&&(!f.urgent||(d.urgent||"平件")===f.urgent))));
+    return docs.filter(d=>contains(d.title,f.key)&&(!internalListScope()||(documentNumberMatches(d.no,f.no)&&contains(d.author,f.author)&&(!f.secret||(d.secret||"普通")===f.secret)&&(!f.urgent||(d.urgent||"平件")===f.urgent))));
   }
   function signoffLibraryDocs(){
     if(db.portal!=="school")return [];
@@ -845,17 +849,25 @@
       .sort((a,b)=>String(b.created||"").localeCompare(String(a.created||""))||String(b.id).localeCompare(String(a.id)));
   }
   function filterBar(kind=""){
-    const scoped=schoolInternalListScope(),f=scoped?internalListFilters():{};
+    const scoped=internalListScope(),f=scoped?internalListFilters():{};
     const options=(values,selected)=>'<option value="">全部</option>'+values.map(value=>`<option value="${value}" ${selected===value?"selected":""}>${value}</option>`).join("");
     return `<div class="card"><div class="toolbar"><div class="field"><label for="filter-key">文件标题</label><input class="input" id="filter-key" value="${esc(f.key||"")}" placeholder="请输入"></div>${scoped?`<div class="field"><label for="filter-no">文号</label><input class="input" id="filter-no" value="${esc(f.no||"")}" maxlength="100" placeholder="请输入文号" autocomplete="off"></div>`:""}<div class="field"><label for="filter-author">拟稿人</label><input class="input" id="filter-author" value="${esc(f.author||"")}" placeholder="请输入"></div><div class="field"><label for="filter-secret">机密程度</label><select class="select" id="filter-secret">${options(["普通","机密"],f.secret)}</select></div><div class="field"><label for="filter-urgent">紧急程度</label><select class="select" id="filter-urgent">${options(["平件","急件","特急"],f.urgent)}</select></div><button class="btn primary" data-action="filter">⌕ 查询</button><button class="btn" data-action="clear-filter">↻ 重置</button></div></div>`;
   }
+  function collabListFilters(){
+    const key=listFilterScopeKey();
+    ui.collabListFilters=ui.collabListFilters||{};
+    return ui.collabListFilters[key]||(ui.collabListFilters[key]={});
+  }
+  function collabNumberSearchEnabled(){
+    return db.portal==="bureau"&&route()==="/collab";
+  }
   function collabFilterBar(includeStatus=false){
-    const f=ui.filters;
-    return `<div class="card"><div class="toolbar"><div class="field"><label>文件标题</label><input class="input" id="collab-filter-key" value="${esc(f.collabKey||"")}" placeholder="请输入"></div><div class="field"><label>发文时间</label><input class="input" id="collab-filter-start" type="date" value="${esc(f.collabStart||"")}"><span>至</span><input class="input" id="collab-filter-end" type="date" value="${esc(f.collabEnd||"")}"></div>${includeStatus?`<div class="field"><label>状态</label><select class="select" id="collab-filter-status"><option value="">全部状态</option>${["已发布","已完成"].map(status=>`<option value="${status}" ${f.collabStatus===status?"selected":""}>${status}</option>`).join("")}</select></div>`:""}<button class="btn primary" data-action="collab-filter">⌕ 查询</button><button class="btn" data-action="collab-filter-reset">↻ 重置</button></div></div>`
+    const f=collabListFilters(),includeNumber=collabNumberSearchEnabled();
+    return `<div class="card"><div class="toolbar"><div class="field"><label for="collab-filter-key">文件标题</label><input class="input" id="collab-filter-key" value="${esc(f.collabKey||"")}" placeholder="请输入"></div>${includeNumber?`<div class="field"><label for="collab-filter-no">文号</label><input class="input" id="collab-filter-no" value="${esc(f.collabNo||"")}" maxlength="100" placeholder="请输入文号" autocomplete="off"></div>`:""}<div class="field"><label>发文时间</label><input class="input" id="collab-filter-start" type="date" value="${esc(f.collabStart||"")}"><span>至</span><input class="input" id="collab-filter-end" type="date" value="${esc(f.collabEnd||"")}"></div>${includeStatus?`<div class="field"><label for="collab-filter-status">状态</label><select class="select" id="collab-filter-status"><option value="">全部状态</option>${["已发布","已完成"].map(status=>`<option value="${status}" ${f.collabStatus===status?"selected":""}>${status}</option>`).join("")}</select></div>`:""}<button class="btn primary" data-action="collab-filter">⌕ 查询</button><button class="btn" data-action="collab-filter-reset">↻ 重置</button></div></div>`;
   }
   function applyCollabFilters(items,includeStatus=false){
-    const key=(ui.filters.collabKey||"").toLowerCase(),start=ui.filters.collabStart||"",end=ui.filters.collabEnd||"",status=includeStatus?(ui.filters.collabStatus||""):"";
-    return items.filter(d=>{const day=(d.dispatchTime||"").slice(0,10);return(!key||String(d.title||"").toLowerCase().includes(key))&&(!start||day&&day>=start)&&(!end||day&&day<=end)&&(!status||collabListMeta(d).progress===status)}).map(d=>d.title?d:{...d,title:"-"});
+    const f=collabListFilters(),key=(f.collabKey||"").toLowerCase(),no=collabNumberSearchEnabled()?(f.collabNo||""):"",start=f.collabStart||"",end=f.collabEnd||"",status=includeStatus?(f.collabStatus||""):"";
+    return items.filter(d=>{const day=(d.dispatchTime||"").slice(0,10);return(!key||String(d.title||"").toLowerCase().includes(key))&&documentNumberMatches(d.no,no)&&(!start||day&&day>=start)&&(!end||day&&day<=end)&&(!status||collabListMeta(d).progress===status)}).map(d=>d.title?d:{...d,title:"-"});
   }
   const PAGE_SIZE=10;
   function pageData(items){const total=items.length,pages=Math.max(1,Math.ceil(total/PAGE_SIZE));ui.page=Math.min(Math.max(1,ui.page||1),pages);const start=(ui.page-1)*PAGE_SIZE;return{items:items.slice(start,start+PAGE_SIZE),start,total,pages}}
@@ -1193,10 +1205,10 @@
     else if(a==="cancel-draft"){ui.drafting=false;render()}
     else if(a==="submit-internal"){const title=document.querySelector("#draft-title")?.value.trim();if(ui.draftTab==="稿纸信息"&&!title){toast("请先填写公文标题","error");return}const d={id:uid("i"),portal:db.portal,kind:t.dataset.kind,title:title||`${t.dataset.kind}示例公文`,no:"待编制",type:"内部通知",author:db.portal==="bureau"?"李明":"侯老师",secret:"普通",urgent:"平件",status:t.dataset.kind==="收文"?"初审中":t.dataset.kind==="签报"?"会签中":"核稿中",created:now()};db.internal.unshift(d);db.logs.unshift({time:now(),user:d.author,action:"提交"+d.kind,object:d.title});save();ui.drafting=false;toast("提交成功");go("/manage/"+d.kind)}
     else if(a==="internal-detail")go("/internal/detail?id="+encodeURIComponent(t.dataset.id)+(t.dataset.source==="signoff-library"?"&source=signoff-library":""))
-    else if(a==="filter"){ui.page=1;if(schoolInternalListScope()){const f=internalListFilters();f.key=document.querySelector("#filter-key")?.value.trim()||"";f.no=document.querySelector("#filter-no")?.value.trim()||"";f.author=document.querySelector("#filter-author")?.value.trim()||"";f.secret=document.querySelector("#filter-secret")?.value||"";f.urgent=document.querySelector("#filter-urgent")?.value||""}else ui.filters.key=document.querySelector("#filter-key")?.value||"";render();toast("查询条件已生效")}
-    else if(a==="clear-filter"){ui.page=1;if(schoolInternalListScope()){const f=internalListFilters();Object.keys(f).forEach(key=>delete f[key])}else ui.filters={};render()}
-    else if(a==="collab-filter"){const start=document.querySelector("#collab-filter-start")?.value||"",end=document.querySelector("#collab-filter-end")?.value||"";if(start&&end&&start>end){toast("发文开始时间不能晚于结束时间","error");return}ui.page=1;ui.filters.collabKey=document.querySelector("#collab-filter-key")?.value.trim()||"";ui.filters.collabStart=start;ui.filters.collabEnd=end;ui.filters.collabStatus=document.querySelector("#collab-filter-status")?.value||"";render();toast("局校发文查询条件已生效")}
-    else if(a==="collab-filter-reset"){ui.page=1;delete ui.filters.collabKey;delete ui.filters.collabStart;delete ui.filters.collabEnd;delete ui.filters.collabStatus;render()}
+    else if(a==="filter"){ui.page=1;if(internalListScope()){const f=internalListFilters();f.key=document.querySelector("#filter-key")?.value.trim()||"";f.no=document.querySelector("#filter-no")?.value.trim()||"";f.author=document.querySelector("#filter-author")?.value.trim()||"";f.secret=document.querySelector("#filter-secret")?.value||"";f.urgent=document.querySelector("#filter-urgent")?.value||""}else ui.filters.key=document.querySelector("#filter-key")?.value||"";render();toast("查询条件已生效")}
+    else if(a==="clear-filter"){ui.page=1;if(internalListScope()){const f=internalListFilters();Object.keys(f).forEach(key=>delete f[key])}else ui.filters={};render()}
+    else if(a==="collab-filter"){const start=document.querySelector("#collab-filter-start")?.value||"",end=document.querySelector("#collab-filter-end")?.value||"";if(start&&end&&start>end){toast("发文开始时间不能晚于结束时间","error");return}ui.page=1;const f=collabListFilters();f.collabKey=document.querySelector("#collab-filter-key")?.value.trim()||"";f.collabStart=start;f.collabEnd=end;f.collabStatus=document.querySelector("#collab-filter-status")?.value||"";if(collabNumberSearchEnabled())f.collabNo=document.querySelector("#collab-filter-no")?.value.trim()||"";else delete f.collabNo;render();toast("局校发文查询条件已生效")}
+    else if(a==="collab-filter-reset"){ui.page=1;const f=collabListFilters();Object.keys(f).forEach(key=>delete f[key]);render()}
     else if(a==="incoming-filter"){const start=document.querySelector("#incoming-start")?.value||"",end=document.querySelector("#incoming-end")?.value||"";if(start&&end&&start>end){toast("发布时间开始日期不能晚于结束日期","error");return}ui.page=1;ui.incomingFilters={title:document.querySelector("#incoming-title")?.value.trim()||"",no:document.querySelector("#incoming-no")?.value.trim()||"",status:document.querySelector("#incoming-status")?.value||"",start,end};render();toast("来文查询条件已生效")}
     else if(a==="incoming-reset"){ui.page=1;ui.incomingFilters={};render()}
     else if(a==="incoming-signer-settings")openIncomingSignerSettings()
@@ -1277,7 +1289,7 @@
     if(e.target.id==="incoming-signer-search")filterIncomingSignerCandidates()
     if(ui.collabDraft&&e.target.id?.startsWith("collab-"))captureCollabDraft()
   });
-  document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;if(["filter-key","filter-no","filter-author"].includes(e.target.id)&&schoolInternalListScope()){e.preventDefault();document.querySelector('[data-action="filter"]')?.click()}else if(["incoming-title","incoming-no","incoming-start","incoming-end"].includes(e.target.id)){e.preventDefault();document.querySelector('[data-action="incoming-filter"]')?.click()}});
+  document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;if(["filter-key","filter-no","filter-author"].includes(e.target.id)&&internalListScope()){e.preventDefault();document.querySelector('[data-action="filter"]')?.click()}else if(collabNumberSearchEnabled()&&["collab-filter-key","collab-filter-no","collab-filter-start","collab-filter-end"].includes(e.target.id)){e.preventDefault();document.querySelector('[data-action="collab-filter"]')?.click()}else if(["incoming-title","incoming-no","incoming-start","incoming-end"].includes(e.target.id)){e.preventDefault();document.querySelector('[data-action="incoming-filter"]')?.click()}});
   window.addEventListener("hashchange",()=>{const p=route(),dp=decodeURIComponent(p);ui.page=1;ui.drafting=false;ui.draftTab="稿纸信息";if(p!=="/dashboard"){ui.dashboardViewTracked=false;ui.dashboardLatestType="发文"}ui.tab=dp.startsWith("/library/局校发文")?(queryParam("tab")||"全部公文"):p==="/progress"?"全部学校":"未办理";ui.openMenu=p.startsWith("/templates/")?"templates":p.startsWith("/manage/")||p.startsWith("/incoming")||p==="/collab"?"manage":p.startsWith("/library/")||p==="/archive"||queryParam("source")==="signoff-library"?"library":"";if(p==="/collab/detail"||dp==="/library/局校发文/detail"||p==="/incoming/detail")ui.collabDetailTab="稿纸";if(p==="/collab/edit"){ui.selectedSchools=[];ui.collabFilesKey=null;ui.collabDraft=null;ui.collabEditTab="稿纸信息"}if(decodeURIComponent(p)!=="/templates/局校/edit")ui.templateDraft=null;render()});
   window.addEventListener("popstate",()=>{syncPortalFromUrl();render()});
   window.GWPrototype={
